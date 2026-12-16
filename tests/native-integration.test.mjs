@@ -142,6 +142,11 @@ if (!source) {
     code = code.replace(/export default class /, 'class ').replace(/export class /g, 'class ');
     return vm.runInThisContext(`(function(){${code}\nreturn ${className};})()`, { filename: file });
   }
+  const injuryRules = path.join(source, 'module/damage/injury-rules.js');
+  if (fs.existsSync(injuryRules))
+    globalThis.applyDiffuseInjuryLimit = (
+      await import(pathToFileURL(injuryRules))
+    ).applyDiffuseInjuryLimit;
   globalThis.CompositeDamageCalculator = load(
     'module/damage/damagecalculator.js',
     'CompositeDamageCalculator',
@@ -226,6 +231,32 @@ if (!source) {
     s.show();
     return s;
   }
+  test('Diffuse uses native area exceptions only where supported and profiles preserve the classification', () => {
+    reset();
+    const a = actor('diffuse', 0);
+    a.system.ads = { a: { name: 'Injury Tolerance (Diffuse)', notes: '', contains: {} } };
+    const target = recipient(a);
+    for (const mode of ['uniform', 'cone', 'explosion', 'large']) {
+      const seed = {
+        damage: 8,
+        damageType: 'burn',
+        armorDivisor: 1,
+        hitlocation: 'Large-Area',
+        areaAttack: mode,
+        directHit: mode === 'explosion',
+      };
+      const calc = session([a], seed).dialog._calculator;
+      assert.equal(calc.isInjuryTolerance, true);
+      const expected = 'isCone' in calc && mode !== 'large' ? 8 : 2;
+      assert.equal(calc.injury, expected, mode);
+      const saved = calculatorProfile(calc);
+      const restored = new Manual({ index: 0, recipients: [target] }, target, saved.settings)
+        ._calculator;
+      assert.equal(restored.injury, expected, mode);
+      assert.equal(restored.isCone, calc.isCone);
+      assert.equal(restored.isAreaEffect, calc.isAreaEffect);
+    }
+  });
   const tick = () => new Promise((resolve) => setImmediate(resolve));
 
   test('saved advanced ADD attack restores native half damage and shotgun while loading fresh DR', () => {

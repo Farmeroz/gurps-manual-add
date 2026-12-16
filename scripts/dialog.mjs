@@ -52,6 +52,17 @@ export function createManualDialogClass(NativeADD) {
       this._calculator.hitLocation =
         manual && seed.hitlocation === 'Large-Area' ? 'Large-Area' : location;
       this._calculator.isExplosion = Boolean(seed.isExplosion);
+      // Keep large-area DR separate from the Diffuse exceptions (B380).
+      // Direct explosion hits need the exception without the distance divisor.
+      const calc = this._calculator;
+      if ('isAreaEffect' in calc)
+        calc.isAreaEffect =
+          !calc.isExplosion &&
+          (seed.areaAttack === 'uniform' ||
+            (seed.areaAttack === 'explosion' && seed.directHit) ||
+            seed.isAreaEffect === true);
+      if ('isCone' in calc)
+        calc.isCone = !calc.isExplosion && (seed.areaAttack === 'cone' || seed.isCone === true);
       if (seed.hexesFromExplosion !== undefined)
         this._calculator.hexesFromExplosion = seed.hexesFromExplosion;
       if (seed.areaAttack === 'explosion' && seed.isExplosion) {
@@ -249,6 +260,8 @@ export function createManualDialogClass(NativeADD) {
         const calc = this._calculator;
         if (calc.hitLocation !== 'Large-Area') this._singleLocation = calc.hitLocation;
         calc.isExplosion = area.value === 'explosion';
+        if ('isAreaEffect' in calc) calc.isAreaEffect = false;
+        if ('isCone' in calc) calc.isCone = false;
         calc.hitLocation =
           area.value === 'normal'
             ? (this._singleLocation ?? locationFor(this.actor).location)
