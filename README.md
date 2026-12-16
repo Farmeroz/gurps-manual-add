@@ -1,4 +1,8 @@
-# GURPS Manual Damage 0.5.4
+# GURPS Manual Damage 0.5.5
+
+## 0.5.5 – GGA 0.18.28 compatibility
+
+On GGA 0.18.28, Uniform AoE, Cone, and explosion hits use the native Diffuse exceptions (GURPS 4e, p. B380). Large-area DR alone does not confer an exception. Damage profiles retain the new flags. On older GGA versions the native injury rules still apply. Review Diffuse injury manually there.
 
 ## 0.5.4: Image Hover compatibility
 

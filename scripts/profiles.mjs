@@ -44,6 +44,8 @@ export function normalizeProfile(
     }
     settings.damageModifier = String(d.damageModifier ?? '').slice(0, 100);
     settings.isExplosion = Boolean(d.isExplosion);
+    if (!settings.isExplosion && d.isAreaEffect === true) settings.isAreaEffect = true;
+    if (!settings.isExplosion && d.isCone === true) settings.isCone = true;
     settings.isRangedHalfDamage = !settings.isExplosion && Boolean(d.isRangedHalfDamage);
     settings.isShotgun =
       !settings.isExplosion && !settings.isRangedHalfDamage && Boolean(d.isShotgun);
@@ -113,6 +115,8 @@ export function calculatorProfile(calc) {
       damageModifier: calc.damageModifier,
       userEnteredWoundModifier: calc.userEnteredWoundModifier,
       isExplosion: calc.isExplosion,
+      isAreaEffect: calc.isAreaEffect,
+      isCone: calc.isCone,
       isRangedHalfDamage: calc.isRangedHalfDamage,
       isShotgun: calc.isShotgun,
       shotgunRofMultiplier: calc.shotgunRofMultiplier,

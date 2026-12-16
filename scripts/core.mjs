@@ -133,6 +133,8 @@ export function commonValues(calculator) {
     armorDivisor: calculator.armorDivisor,
     hitlocation: calculator.hitLocation,
     isExplosion: Boolean(calculator.isExplosion),
+    ...(calculator.isAreaEffect ? { isAreaEffect: true } : {}),
+    ...(calculator.isCone ? { isCone: true } : {}),
     damageModifier: calculator.damageModifier,
     userEnteredWoundModifier:
       calculator.damageType === 'User Entered' ? calculator.userEnteredWoundModifier : undefined,
